@@ -1,0 +1,91 @@
+/* გრაფიკის ბლოკის სრული კონტროლი */
+.chart-section {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    width: 100%; /* აიძულებს ბლოკს სრული სიგანე დაიკავოს */
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chart-header h3 {
+    color: var(--text-title);
+    font-size: 15px;
+}
+
+.chart-tag {
+    font-size: 11px;
+    background: rgba(255,255,255,0.05);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+/* ყველაზე მნიშვნელოვანი ნაწილი: კონტეინერს სჭირდება მყარი ზომები */
+.chart-container {
+    position: relative;
+    height: 450px; /* აძლევს გრაფიკს საკმარის სიმაღლეს სიცოცხლისთვის */
+    width: 100% !important;
+    min-width: 100%;
+}
+
+/* გვერდითა მენიუს ტექსტების სწორება, რომ არ შეიკუმშოს */
+.sidebar {
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    min-width: 320px; /* უზრუნველყოფს, რომ მენიუ არ დაპატარავდეს */
+}
+
+/* Welcome და Loading მდგომარეობები */
+.welcome-box {
+    text-align: center;
+    padding: 100px 40px;
+    background: var(--card-bg);
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+}
+
+.analytics-icon { font-size: 48px; margin-bottom: 15px; }
+
+#loading {
+    text-align: center;
+    padding: 100px 0;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(59, 130, 246, 0.1);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 1s infinite linear;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.hidden { display: none !important; }
+
+/* ანიმაციები შემოსვლისას */
+.animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

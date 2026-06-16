@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Risk Analytics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-sidebar: #111827;
+            --card-bg: #1f2937;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.3);
+            --text-title: #ffffff;
+            --text-body: #9ca3af;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --green: #10b981;
+            --red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+            min-width: 320px;
+        }
+
+        .brand h2 {
+            font-size: 18px;
+            color: var(--text-title);
+            font-weight: 700;
+        }
+
+        .badge {
+            background: var(--accent);
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+
+        .control-panel h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 6px;
+            color: var(--text-body);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background-color: #0b0f19;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-title);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #2563eb;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+        }
+
+        .main-content {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .top-nav h1 {
+            color: var(--text-title);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .status-indicator {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .bi-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .bi-card h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .bi-card p {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-title);
+            margin-bottom: 8px;
+        }
+
+        .card-status { font-size: 11px; font-weight: 500; }
+        .border-blue { border-top: 4px solid var(--accent); }
+        .border-green { border-top: 4px solid var(--green); }
+        .border-green p { color: var(--green); }
+        .border-red { border-top: 4px solid var(--red); }
+        .border-red p { color: var(--red); }
+
+        /* ახალი ანალიტიკური შეჯამების ბლოკის დიზაინი */
+        .analysis-box {
+            background: rgba(59, 130, 246, 0.04);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            line-height: 1.7;
+        }
+
+        .analysis-box h3 {
+            color: var(--accent);
+            font-size: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #analysisText {
+            font-size: 14.5px;
+            color: #e5e7eb;
+        }
+
+        .highlight-green { color: var(--green); font-weight: 600; }
+        .highlight-red { color: var(--red); font-weight: 600; }
+
+        .chart-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            width: 100%;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 { color: var(--text-title); font-size: 15px; }
+
+        .chart-container {
+            position: relative;
+            height: 450px;
+            width: 100%;
+        }
+
+        .welcome-box {
+            text-align: center;
+            padding: 100px 40px;
+            background: var(--card-bg);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+        }
+
+        #loading { text-align: center; padding: 100px 0; }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(59, 130, 246, 0.1);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hidden { display: none !important; }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <h2>RiskAnalytics <span class="badge">PRO</span></h2>
+            </div>
+            
+            <div class="control-panel">
+                <h3>სიმულაციის პარამეტრები</h3>
+                <form id="simulationForm">
+                    <div class="form-group">
+                        <label>საწყისი კაპიტალი ($)</label>
+                        <input type="number" id="initialInvestment" value="100000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ჰორიზონტი (წლები)</label>
+                        <input type="number" id="years" value="10" min="1" max="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Target Return (%):</label>
+                        <input type="number" id="expectedReturn" value="8" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Asset Volatility (%):</label>
+                        <input type="number" id="volatility" value="15" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>სცენარების სიმკვრივე:</label>
+                        <select id="simulations">
+                            <option value="100">100 გაშვება</option>
+                            <option value="500" selected>500 გაშვება</option>
+                            <option value="1000">1,000 გაშვება</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="runBtn">მოდელირების გაშვება</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-info">
+                    <h1>Monte Carlo Risk Intelligence Engine</h1>
+                    <p>ალბათური მოდელირება და კაპიტალის სტრეს-ტესტირება გეომეტრიული ბრაუნის მოძრაობით</p>
+                </div>
+                <div class="status-indicator">System Live</div>
+            </header>
+
+            <div id="welcomeState" class="welcome-box">
+                <h2>მზად არის მონაცემთა ანალიზისთვის</h2>
+                <p style="margin-top: 10px;">შეიყვანეთ პარამეტრები მარცხენა პანელში და ჩაატარეთ პორტფელის სტრეს-ტესტირება</p>
+            </div>
+
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                <p>მიმდინარეობს ტრაექტორიების გენერირება ბექენდზე...</p>
+            </div>
+            
+            <div id="resultsContent" class="hidden animate-fade-in">
+                <div class="metrics-grid">
+                    <div class="bi-card border-blue">
+                        <h3>მედიანური პროგნოზი (p50)</h3>
+                        <p id="medianResult">$0</p>
+                        <span class="card-status">50% ალბათობა</span>
+                    </div>
+                    <div class="bi-card border-green">
+                        <h3>ოპტიმისტური სცენარი (p90)</h3>
+                        <p id="optimisticResult">$0</p>
+                        <span class="card-status">საუკეთესო 10%-იანი ზღვარი</span>
+                    </div>
+                    <div class="bi-card border-red">
+                        <h3>Value-at-Risk (p10)</h3>
+                        <p id="pessimisticResult">$0</p>
+                        <span class="card-status">პესიმისტური რისკის ზღვარი</span>
+                    </div>
+                </div>
+
+                <div class="analysis-box" style="margin-top: 25px;">
+                    <h3>📊 ბაზრის ანალიტიკური რეზუმე (Executive Summary)</h3>
+                    <div id="analysisText">მიმდინარეობს მონაცემთა ინტერპრეტაცია...</div>
+                </div>
+
+                <div class="chart-section" style="margin-top: 25px;">
+                    <div class="chart-header">
+                        <h3>სიმულაციური ტრაექტორიების ვიზუალიზაცია (Top 25 სცენარი)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="simulationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
